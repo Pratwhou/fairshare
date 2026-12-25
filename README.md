@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Pratwhou/fairshare/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratwhou/fairshare/actions/workflows/ci.yml)
 [![Live App](https://img.shields.io/badge/Live%20App-GitHub%20Pages-0f766e.svg)](https://pratwhou.github.io/fairshare/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 
 Split group expenses for trips, dinners, roommates, and events — **no sign-up, no app download, no tracking, and zero servers**.
 
@@ -32,4 +32,4 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and open `good
 
 ## License
 
-MIT © 2026 Pratwhou
+GNU AGPLv3 © 2026 Pratwhou — see [LICENSE](LICENSE). Open-source contributions are welcome; derivative works and modified hosted services must remain open source under AGPLv3.
