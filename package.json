@@ -1,0 +1,24 @@
+{
+  "name": "fairshare-web",
+  "version": "1.0.0",
+  "description": "Zero-login, serverless group expense splitter with minimum-transfer debt simplification and instant shareable links.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Pratwhou",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pratwhou/fairshare.git"
+  },
+  "homepage": "https://pratwhou.github.io/fairshare/",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "expense-splitter",
+    "bill-splitting",
+    "webapp",
+    "offline-first",
+    "privacy",
+    "github-pages"
+  ]
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Split group expenses with zero login, minimum bank transfers, and instant shareable links. Runs 100% privately in your browser.">
+  <title>FairShare — Split Group Bills in Seconds</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="currentColor" opacity="0.14"/>
+          <path d="M9 12h14M9 20h14M13 8l-4 4 4 4M19 16l4 4-4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <div>
+          <h1 class="site-title">FairShare</h1>
+          <p class="site-tagline">Split trips, dinners &amp; rent — zero login, zero server, fewest transfers.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-demo" class="btn btn-secondary">Load Weekend Demo</button>
+        <button type="button" id="btn-share-link" class="btn btn-primary">Copy Share Link</button>
+        <button type="button" id="btn-open-reset" class="btn btn-ghost">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="panel setup-panel" aria-labelledby="setup-heading">
+      <div class="panel-head">
+        <h2 id="setup-heading">1. Group &amp; Currency</h2>
+      </div>
+
+      <div class="group-meta">
+        <div class="field">
+          <label for="trip-name">Group name</label>
+          <input id="trip-name" type="text" maxlength="80" placeholder="e.g. Goa Weekend Trip" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="currency-select">Currency</label>
+          <select id="currency-select"></select>
+        </div>
+      </div>
+
+      <form id="add-person-form" class="inline-form">
+        <div class="field grow">
+          <label for="person-name">Add a friend</label>
+          <span id="person-hint" class="field-hint">Type a name and press Enter</span>
+          <input id="person-name" type="text" maxlength="40" placeholder="e.g. Priya" aria-describedby="person-hint" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-secondary align-end">Add</button>
+      </form>
+
+      <ul id="people-list" class="chip-list" aria-label="Group members"></ul>
+    </section>
+
+    <section class="panel expense-panel" aria-labelledby="expense-heading">
+      <div class="panel-head">
+        <h2 id="expense-heading">2. Add Expense</h2>
+      </div>
+
+      <form id="add-expense-form" novalidate>
+        <div class="grid-3">
+          <div class="field">
+            <label for="exp-title">What was it for?</label>
+            <input id="exp-title" type="text" maxlength="80" placeholder="e.g. Airbnb, Dinner, Cab" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="exp-amount">Amount</label>
+            <input id="exp-amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required>
+          </div>
+          <div class="field">
+            <label for="exp-payer">Paid by</label>
+            <select id="exp-payer" required></select>
+          </div>
+        </div>
+
+        <fieldset class="split-fieldset">
+          <legend>How should this be split?</legend>
+          <div class="segmented" role="radiogroup" aria-label="Split method">
+            <label class="seg-option">
+              <input type="radio" name="split-mode" value="equal" checked>
+              <span>Equal</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="split-mode" value="exact">
+              <span>Exact amounts</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="split-mode" value="shares">
+              <span>Shares (1×, 2×)</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="split-mode" value="percent">
+              <span>Percent (%)</span>
+            </label>
+          </div>
+
+          <div id="participants-container" class="participants-grid"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="exp-note">Optional note</label>
+          <input id="exp-note" type="text" maxlength="120" placeholder="Paid via UPI / receipt #14" autocomplete="off">
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Add Expense</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel settle-panel" aria-labelledby="settle-heading">
+      <div class="panel-head split-head">
+        <div>
+          <h2 id="settle-heading">3. Who Owes Whom</h2>
+          <p id="transfer-badge" class="subtle"></p>
+        </div>
+        <div class="mini-actions">
+          <button type="button" id="btn-copy-text" class="btn btn-secondary btn-sm">Copy Summary</button>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <span class="kpi-label">Total Spent</span>
+          <strong id="kpi-total" class="kpi-value">₹0.00</strong>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Transfers Needed</span>
+          <strong id="kpi-transfers" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <ul id="transfers-list" class="transfer-list" aria-label="Simplified settlement transfers"></ul>
+
+      <div class="table-wrap">
+        <table class="summary-table">
+          <caption>Balance breakdown per member</caption>
+          <thead>
+            <tr>
+              <th scope="col">Person</th>
+              <th scope="col" class="num">Paid</th>
+              <th scope="col" class="num">Share</th>
+              <th scope="col" class="num">Net</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="history-heading">
+      <div class="panel-head split-head">
+        <h2 id="history-heading">Expenses (<span id="expense-count">0</span>)</h2>
+      </div>
+      <ul id="expense-list" class="expense-list" aria-label="Recorded expenses"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Everything stays inside your browser and URL hash — no accounts, cookies, or tracking. <a href="https://github.com/Pratwhou/fairshare">View source on GitHub</a>.</p>
+  </footer>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-dialog-title">
+    <h2 id="reset-dialog-title">Start a fresh group?</h2>
+    <p>This clears the current members and expenses saved in your browser. Tip: copy a share link first if you want a backup.</p>
+    <div class="dialog-actions">
+      <button type="button" id="btn-cancel-reset" class="btn btn-secondary">Cancel</button>
+      <button type="button" id="btn-confirm-reset" class="btn btn-danger">Clear Everything</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
